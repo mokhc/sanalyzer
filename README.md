@@ -53,7 +53,7 @@ rule-based analyser (cascade level 3), or with a hosted API key (level 1) or a l
 |---|---|---|
 | [WPS Office](https://www.wps.cn/) + [pyWPSrpc](https://github.com/timxx/pyWPSrpc) | Tier-1 PDF export engine (auto-detected) | WPS licence |
 | [Spire.Doc](https://www.e-iceblue.com/) (E-iceblue · 亿冰软件; `spire.doc`, Spire.Doc / Spire.PDF suite) | Tier-2 PDF / DOCX escalation | Commercial, free-edition caps |
-| [Xinference](https://github.com/xorbitsai/inference) · [LMDeploy](https://github.com/InternLM/lmdeploy) · [Ollama](https://ollama.com/) | Cascade level 2: keyless local inference on an OpenAI-compatible loopback endpoint | Open source |
+| [Xinference](https://github.com/xorbitsai/inference) · [LMDeploy](https://github.com/InternLM/lmdeploy) | Cascade level 2: keyless local inference on an OpenAI-compatible loopback endpoint | Open source |
 | [Model Context Protocol](https://modelcontextprotocol.io/) | Specification implemented by `mcp/server.py` over stdio | Open specification |
 | [DeepSeek](https://platform.deepseek.com/) | Default hosted model provider | API key |
 
@@ -156,9 +156,9 @@ Notes:
 - **Cascade level 1 (hosted key):** nothing to install — enter the key in the Secret gate at launch. The key
   is held in RAM only and is never written to disk in plaintext.
 - **Cascade level 2 (local keyless endpoint):** start an OpenAI-compatible server on loopback, e.g.
-  [Xinference](https://github.com/xorbitsai/inference) or [LMDeploy](https://github.com/InternLM/lmdeploy) on
-  port `8000`, or [Ollama](https://ollama.com/) on `11434`. SAnalyzer probes
-  `127.0.0.1:{8000,8001,8080,11434,9997,30000}/v1` automatically, or set `SA_LOCAL_ENDPOINT` (see §7).
+  [Xinference](https://github.com/xorbitsai/inference) or [LMDeploy](https://github.com/InternLM/lmdeploy)
+  (default ports `9997` and `8000`). SAnalyzer probes `127.0.0.1:{8000,8001,8080,9997,30000}/v1`
+  automatically, or set `SA_LOCAL_ENDPOINT` (see §7).
 - **Cascade level 3 (fully offline):** nothing to install — choose **Skip (offline)** in the Secret gate.
 - **PDF export engines (optional):** install WPS Office and `pyWPSrpc`, or Spire.Doc (`spire.doc`). When neither
   is available, PDF export falls back to the browser print-to-PDF view (`@media print`), and DOCX always
@@ -542,8 +542,8 @@ Level 1  Hosted API key held in RAM          → selected vendor adapter
              | key missing / invalid (401/403) / rate-limited (429 after 1 retry) / unreachable
              v
 Level 2  Local keyless endpoint              → OpenAI-compatible at http://127.0.0.1:PORT/v1
-         (probed at 8000, 8001, 8080,         (Xinference / LMDeploy / Ollama) or SA_LOCAL_ENDPOINT
-          11434, 9997, 30000)
+         (probed at 8000, 8001, 8080,         (Xinference / LMDeploy) or SA_LOCAL_ENDPOINT
+          9997, 30000)
              | endpoint absent / failed / timeout after retries
              v
 Level 3  Deterministic rule-based analyser   → checklist absence rules + pattern_scan + template report
@@ -749,7 +749,7 @@ install folder and the Apps & Features registry entry.
 | `Missing session nonce` notice / HTTP 403 on every call | Opened `http://127.0.0.1:PORT/` without `?nonce=` | Copy the full session URL printed by `run.bat` / `server.py` (it includes `?nonce=…`), or restart via `run.bat` |
 | `run.bat` says no supported Python found | No Python 3.7+ on PATH or `py` launcher | Install Python 3 from [python.org](https://www.python.org/downloads/) and re-run |
 | Browser did not open | Default browser unavailable or `--no-browser` used | Open the printed session URL manually |
-| "No local keyless endpoint responded" | No OpenAI-compatible server on probed loopback ports | Start Xinference / LMDeploy / Ollama, or set `SA_LOCAL_ENDPOINT`, or use a hosted key / offline mode |
+| "No local keyless endpoint responded" | No OpenAI-compatible server on probed loopback ports | Start Xinference / LMDeploy, or set `SA_LOCAL_ENDPOINT`, or use a hosted key / offline mode |
 | Provider errors (401/403/429/timeout) | Invalid key, quota, or network issue | Check the key; the harness logs `provider_error` and automatically degrades level 1 → 2 → 3; re-open the Secret gate to re-enter a key |
 | PDF export says "fell back to browser print-to-PDF" | WPS/`pyWPSrpc` and Spire are not installed | Allow the print dialog and choose *Save as PDF*, or install WPS + `pyWPSrpc` (tier 1) |
 | Scanned PDF yields no text | The stdlib parser extracts the embedded text layer only; image-only PDFs have none | OCR the PDF first or re-export a text-layer PDF; the source is marked `skipped` with a reason |

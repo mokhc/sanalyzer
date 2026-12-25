@@ -265,7 +265,7 @@ function updateEndpointDisplay() {
   const keyInput = $("apiKeyInput");
   let text = "—";
   if (val === "local") {
-    text = "http://127.0.0.1:PORT/v1 — auto-probed (Xinference · LMDeploy · Ollama)";
+    text = "http://127.0.0.1:PORT/v1 — auto-probed (Xinference · LMDeploy)";
     keyInput.disabled = true;
     keyInput.placeholder = "Not needed for a local keyless endpoint";
   } else if (val === "offline") {

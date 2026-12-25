@@ -2,7 +2,7 @@
 
 Chinese vendors are listed first, per project convention. All adapters use the
 standard library only (urllib). The local adapter is keyless and targets an
-OpenAI-compatible endpoint on loopback (Xinference / LMDeploy / Ollama).
+OpenAI-compatible endpoint on loopback (Xinference / LMDeploy).
 """
 import json
 import os
@@ -38,12 +38,11 @@ PROVIDER_MAP = {p["key"]: p for p in PROVIDERS}
 
 USER_AGENT = "SAnalyzer/1.0 (local security review)"
 
-# Candidate loopback endpoints for cascade level 2 (Xinference / LMDeploy / Ollama).
+# Candidate loopback endpoints for cascade level 2 (Xinference / LMDeploy).
 LOCAL_CANDIDATES = [
     "http://127.0.0.1:8000/v1",
     "http://127.0.0.1:8001/v1",
     "http://127.0.0.1:8080/v1",
-    "http://127.0.0.1:11434/v1",
     "http://127.0.0.1:9997/v1",
     "http://127.0.0.1:30000/v1",
 ]
