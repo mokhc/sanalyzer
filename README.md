@@ -156,9 +156,10 @@ Notes:
 - **Cascade level 1 (hosted key):** nothing to install — enter the key in the Secret gate at launch. The key
   is held in RAM only and is never written to disk in plaintext.
 - **Cascade level 2 (local keyless endpoint):** start an OpenAI-compatible server on loopback, e.g.
-  [Xinference](https://github.com/xorbitsai/inference) or [LMDeploy](https://github.com/InternLM/lmdeploy)
-  (default ports `9997` and `8000`). SAnalyzer probes `127.0.0.1:{8000,8001,8080,9997,30000}/v1`
-  automatically, or set `SA_LOCAL_ENDPOINT` (see §7).
+  [Xinference](https://github.com/xorbitsai/inference) (default port `9997`) or
+  [LMDeploy](https://github.com/InternLM/lmdeploy) (start `api_server` on a probed port, e.g.
+  `--server-port 8000`). SAnalyzer probes `127.0.0.1:{8000,8001,8080,9997,30000}/v1`
+  automatically, or set `SA_LOCAL_ENDPOINT` for any other port (see §7).
 - **Cascade level 3 (fully offline):** nothing to install — choose **Skip (offline)** in the Secret gate.
 - **PDF export engines (optional):** install WPS Office and `pyWPSrpc`, or Spire.Doc (`spire.doc`). When neither
   is available, PDF export falls back to the browser print-to-PDF view (`@media print`), and DOCX always
@@ -389,8 +390,8 @@ present, a same-origin `Origin`.
 | GET | `/api/session/status` | — | session + cascade + provider catalog + engine availability |
 | POST | `/api/upload` | raw bytes + `X-Filename` (max 25 MB) | `{path, label, size}` |
 | POST | `/api/intake` | `{sources:[{type:"url"\|"file"\|"dir", ref, label}]}` | `{evidence_manifest}` |
-| POST | `/api/analyze` | `{questions, modes, oversight, title}` | `{findings, cascade_level, provider, notes}` |
-| POST | `/api/report` | `{title?}` | `{report_html, report, version, filename, url}` |
+| POST | `/api/analyze` | `{questions, modes, oversight, title}` | `{findings, cascade_level, provider, lenses, notes}` |
+| POST | `/api/report` | `{title?, template?}` | `{report_html, report, version, filename, url}` |
 | POST | `/api/export` | `{format:"pdf"\|"docx", engine:"auto"\|"wps"\|"spire"\|"print", html?, name?}` | `{file_path, filename, engine_used, fell_back, needs_print, download_url}` |
 | POST | `/api/session/wipe` | `{confirm:true}` | `{ok, status}` |
 | POST | `/api/session/shred` | `{confirm:true}` | `{ok, files_shredded}` |
@@ -639,6 +640,7 @@ Projection of a finding (returned by `/api/analyze`, stored inside the report):
 | M4 — Reporting | Agent 3 + report view + PDF/DOCX export | Export tests pass | Implemented (`agent3_reporting.py`, `report_template.py`, `export/`) |
 | M5 — Offline | Level-2 local endpoint + level-3 rule analyser | Full run with no network | Implemented (`providers/adapters.py`, `rule_analyser.py`, cascade in `outer_harness.py`) |
 | M6 — Hardening | CSP, SSRF block, injection stripping, shredding, audit chain | Security control tests pass | Implemented (`security/`, `harness/audit.py`, redaction) |
+| M7 — Installer | Inno Setup script, staging build, app/setup icon, install/uninstall docs | Silent install → tests pass from the installed folder → silent uninstall leaves no files or registry entries | Implemented (`installer/`, `dist/SAnalyzer-Setup-1.0.0.exe`) |
 
 ---
 
