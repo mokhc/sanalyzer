@@ -1,0 +1,15 @@
+# Runtime working directory (per-session state; keep the placeholder)
+data/*
+!data/.gitkeep
+
+# Local virtual environments and Python caches
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Local build / test artefacts and screenshots
+dist/stage/
+.screenshots/
+*.log
+*.dpapi

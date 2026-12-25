@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "global": {
+    "max_steps_per_agent": 600,
+    "max_retries": 2,
+    "context_token_budget": 32000,
+    "require_citation": true,
+    "network": { "allow": ["declared_sources_only"], "block_private_ip": true },
+    "filesystem": { "read_roots": ["declared"], "read_only": true, "follow_symlinks": false }
+  },
+  "agents": {
+    "intake":     { "tools": ["fetch_url", "parse_document", "walk_dir", "read_file", "chunk", "evidence_store"] },
+    "analysis":   { "tools": ["retrieve", "checklist", "pattern_scan", "grep", "trace_taint", "evidence_store.read"] },
+    "reporting":  { "tools": ["evidence_store.read", "report_build", "export_pdf_docx"] }
+  }
+}

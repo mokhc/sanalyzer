@@ -1,0 +1,87 @@
+{
+  "mode": "procedural",
+  "title": "Procedural review — is the process sound?",
+  "severity_model": "Impact = blast radius if the gap is exercised; Likelihood = how easily the gap is reached in normal operation.",
+  "items": [
+    {
+      "control_ref": "PROC-01",
+      "title": "Purpose & scope",
+      "question": "Is the procedure's purpose and applicability stated, and does the reviewed document match it?",
+      "keywords": ["purpose", "scope", "objective", "applies to", "applicability", "intended for", "\u9002\u7528\u8303\u56f4"],
+      "default_severity": "low",
+      "remediation": "State the procedure's purpose, applicability and any explicit exclusions in a dedicated section at the top of the document."
+    },
+    {
+      "control_ref": "PROC-02",
+      "title": "Roles & accountability",
+      "question": "Are owner, approver, and executor named with no gaps or overlaps?",
+      "keywords": ["owner", "roles", "role", "responsibilities", "approver", "accountab", "raci", "\u804c\u8d23"],
+      "default_severity": "medium",
+      "remediation": "Name the process owner, approver and executor (for example in a RACI table) for every step, removing gaps and overlaps."
+    },
+    {
+      "control_ref": "PROC-03",
+      "title": "Preconditions & inputs",
+      "question": "Are entry criteria and required inputs defined before the procedure starts?",
+      "keywords": ["precondition", "prerequisite", "entry criteria", "entry condition", "input", "required before", "trigger"],
+      "default_severity": "medium",
+      "remediation": "Add a preconditions section listing the entry criteria, required inputs and triggers that must exist before the procedure starts."
+    },
+    {
+      "control_ref": "PROC-04",
+      "title": "Step completeness",
+      "question": "Are steps ordered, unambiguous, and individually verifiable?",
+      "keywords": ["step", "procedure", "sequence", "in order", "first", "then", "workflow", "process flow"],
+      "default_severity": "high",
+      "remediation": "Rewrite the procedure as numbered, atomic steps; each step should have one owner and an observable completion condition."
+    },
+    {
+      "control_ref": "PROC-05",
+      "title": "Exception & escalation path",
+      "question": "Is there a defined route for deviations and failure?",
+      "keywords": ["exception", "escalat", "deviation", "waiver", "non-conform", "out of band", "remediation path", "\u5f02\u5e38"],
+      "default_severity": "high",
+      "remediation": "Add an exception section naming the escalation approver, the circumstances that trigger escalation and the record produced."
+    },
+    {
+      "control_ref": "PROC-06",
+      "title": "Evidence & records",
+      "question": "Is the artefact each step produces recorded and retained?",
+      "keywords": ["record", "retention", "retain", "evidence", "audit trail", "log", "documented", "artefact", "artifact"],
+      "default_severity": "medium",
+      "remediation": "Specify for each step the record it produces, where the record is stored and how long it is retained."
+    },
+    {
+      "control_ref": "PROC-07",
+      "title": "Separation of duties",
+      "question": "Can one actor complete a sensitive step end-to-end unchecked?",
+      "keywords": ["separation of duties", "segregation of duties", "four-eyes", "four eyes", "independent review", "second approver", "dual approval", "dual control"],
+      "default_severity": "high",
+      "remediation": "Introduce a mandatory independent check (four-eyes / second approver) for sensitive steps and record both approvals."
+    },
+    {
+      "control_ref": "PROC-08",
+      "title": "Review cadence",
+      "question": "Is there a review/expiry cycle and change log?",
+      "keywords": ["review cadence", "review cycle", "annual review", "annually", "expir", "change log", "revision history", "next review", "periodic review"],
+      "default_severity": "low",
+      "remediation": "Add a review cadence, an expiry date and a revision history to the procedure."
+    },
+    {
+      "control_ref": "PROC-09",
+      "title": "Regulatory & policy traceability",
+      "question": "Can each step be traced to a governing policy or obligation?",
+      "keywords": ["regulat", "policy", "complian", "obligation", "requirement", "standard", "control reference", "iso 27001", "gdpr", "pci"],
+      "default_severity": "medium",
+      "remediation": "Map each step to the governing policy, standard or regulatory obligation it implements."
+    },
+    {
+      "control_ref": "PROC-10",
+      "title": "Training & competence",
+      "question": "Are the skills required to execute the procedure identified?",
+      "keywords": ["training", "competence", "competency", "qualification", "skill", "awareness", "certified", "authorised personnel"],
+      "default_severity": "low",
+      "remediation": "Identify the skills, training and authorisation required before a person may execute the procedure."
+    }
+  ]
+}

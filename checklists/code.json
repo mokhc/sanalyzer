@@ -1,0 +1,87 @@
+{
+  "mode": "code",
+  "title": "Code review — is the implementation sound?",
+  "severity_model": "Impact = consequence at the cited sink if exploited; Likelihood = reachability from an untrusted entry point.",
+  "items": [
+    {
+      "control_ref": "CODE-01",
+      "title": "Injection",
+      "question": "Does untrusted input reach a privileged sink (query, command, template, or path) without validation?",
+      "rule_ids": ["INJ-001", "INJ-002", "INJ-003", "INJ-004", "INJ-005"],
+      "default_severity": "critical",
+      "remediation": "Use parameterised queries, argument-vector process calls, and context-aware output encoding; never pass untrusted input to eval/exec or raw HTML sinks."
+    },
+    {
+      "control_ref": "CODE-02",
+      "title": "AuthN / AuthZ in code",
+      "question": "Are authentication and authorisation checks enforced on every sensitive path, not only the happy path?",
+      "rule_ids": ["AUTH-001"],
+      "default_severity": "high",
+      "remediation": "Centralise authentication and authorisation checks as mandatory middleware and add negative tests for every sensitive route."
+    },
+    {
+      "control_ref": "CODE-03",
+      "title": "Hard-coded secrets",
+      "question": "Are keys, tokens, and credentials kept out of source, config, and version history?",
+      "rule_ids": ["SEC-001", "SEC-002", "SEC-003", "SEC-004"],
+      "default_severity": "critical",
+      "remediation": "Remove the credential from source, rotate it immediately, load secrets from a vault or environment at runtime, and purge them from history."
+    },
+    {
+      "control_ref": "CODE-04",
+      "title": "Cryptography misuse",
+      "question": "Are primitives, modes, and randomness correct and current?",
+      "rule_ids": ["CRY-001", "CRY-002"],
+      "default_severity": "high",
+      "remediation": "Use current primitives (SHA-256+, AES-GCM, bcrypt/argon2) and a cryptographically secure random source for all security tokens."
+    },
+    {
+      "control_ref": "CODE-05",
+      "title": "Insecure deserialisation",
+      "question": "Is untrusted data ever deserialised into live objects or code?",
+      "rule_ids": ["DES-001"],
+      "default_severity": "high",
+      "remediation": "Avoid native object deserialisation of untrusted data; use safe formats (JSON) with schema validation and safe YAML loaders."
+    },
+    {
+      "control_ref": "CODE-06",
+      "title": "Unsafe dependencies",
+      "question": "Are dependencies pinned, current, and free of known CVEs?",
+      "rule_ids": ["DEP-001"],
+      "default_severity": "medium",
+      "remediation": "Pin dependency versions, run automated CVE scanning, and maintain a software bill of materials."
+    },
+    {
+      "control_ref": "CODE-07",
+      "title": "Error handling & logging",
+      "question": "Do failures fail closed, and are secrets kept out of logs?",
+      "rule_ids": ["ERR-001", "ERR-002"],
+      "default_severity": "medium",
+      "remediation": "Fail closed on errors, return generic messages to callers, and keep secrets and sensitive values out of logs and traces."
+    },
+    {
+      "control_ref": "CODE-08",
+      "title": "Resource & memory safety",
+      "question": "Are bounds, lifetimes, and resource limits enforced?",
+      "rule_ids": [],
+      "default_severity": "medium",
+      "remediation": "Enforce bounds on input sizes and loops, bound lifetimes and connections, and apply timeouts and memory limits."
+    },
+    {
+      "control_ref": "CODE-09",
+      "title": "File & path handling",
+      "question": "Can paths escape the intended root (traversal, symlink, or absolute)?",
+      "rule_ids": ["PAT-001"],
+      "default_severity": "high",
+      "remediation": "Resolve and canonicalise every supplied path, reject absolute paths and symlinks, and verify containment within the intended root."
+    },
+    {
+      "control_ref": "CODE-10",
+      "title": "Concurrency & race conditions",
+      "question": "Are shared state and TOCTOU windows safe?",
+      "rule_ids": [],
+      "default_severity": "medium",
+      "remediation": "Protect shared mutable state with locks or atomic operations and close TOCTOU windows by operating on verified handles."
+    }
+  ]
+}

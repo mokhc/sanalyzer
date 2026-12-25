@@ -1,0 +1,103 @@
+{
+  "mode": "system",
+  "title": "System review — is the design sound?",
+  "severity_model": "Impact = confidentiality/integrity/availability consequence; Likelihood = exposure of the weakness given the described design.",
+  "items": [
+    {
+      "control_ref": "SYS-01",
+      "title": "Trust boundaries",
+      "question": "Are boundaries between trust levels drawn and enforced, not merely described?",
+      "keywords": ["trust boundary", "trust boundar", "boundary", "zone", "untrusted", "dmz", "segment", "enclave"],
+      "default_severity": "high",
+      "remediation": "Draw explicit trust boundaries and state the enforcement point (gateway, firewall, authenticating proxy) for each crossing."
+    },
+    {
+      "control_ref": "SYS-02",
+      "title": "Authentication & identity",
+      "question": "Are all human and machine callers authenticated, with a defined identity source?",
+      "keywords": ["authenticat", "identity", "login", "sso", "mfa", "multi-factor", "oauth", "oidc", "jwt", "identity provider"],
+      "default_severity": "high",
+      "remediation": "Authenticate every human and machine caller and document the identity source (IdP, certificate authority, service account registry)."
+    },
+    {
+      "control_ref": "SYS-03",
+      "title": "Authorisation model",
+      "question": "Is access control centralised, deny-by-default, and least-privilege?",
+      "keywords": ["authoris", "authoriz", "access control", "rbac", "abac", "least privilege", "deny by default", "permission", "acl", "policy engine"],
+      "default_severity": "high",
+      "remediation": "Describe a centralised, deny-by-default authorisation model (for example RBAC/ABAC) with least-privilege roles."
+    },
+    {
+      "control_ref": "SYS-04",
+      "title": "Data protection in transit",
+      "question": "Are all inter-component channels encrypted and mutually authenticated where required?",
+      "keywords": ["tls", "ssl", "encrypt", "https", "mutual tls", "mtls", "in transit", "cipher"],
+      "default_severity": "high",
+      "remediation": "Require TLS on every channel, including internal service-to-service hops, with mutual authentication where trust differs."
+    },
+    {
+      "control_ref": "SYS-05",
+      "title": "Data protection at rest",
+      "question": "Are sensitive stores encrypted, keyed separately, and their keys managed?",
+      "keywords": ["at rest", "aes", "kms", "key management", "encrypt", "encryption at rest", "database encryption", "hsm"],
+      "default_severity": "medium",
+      "remediation": "Encrypt sensitive stores at rest with separately managed keys and describe the key rotation and recovery process."
+    },
+    {
+      "control_ref": "SYS-06",
+      "title": "Input validation & output encoding",
+      "question": "Is validation a system property at every boundary rather than a per-endpoint afterthought?",
+      "keywords": ["input validation", "validat", "sanitis", "sanitiz", "escap", "encode", "encoding", "whitelist", "allowlist", "schema validation"],
+      "default_severity": "high",
+      "remediation": "Make validation and output encoding a shared system property applied at every trust boundary, backed by allow-lists and schemas."
+    },
+    {
+      "control_ref": "SYS-07",
+      "title": "Secret management",
+      "question": "Are secrets kept out of code, images, and logs, and rotated?",
+      "keywords": ["secret", "vault", "kms", "credential", "rotation", "rotate", "key store", "keystore", "hsm"],
+      "default_severity": "high",
+      "remediation": "Store secrets in a managed vault or KMS, inject them at runtime, exclude them from logs and images, and define rotation."
+    },
+    {
+      "control_ref": "SYS-08",
+      "title": "Attack surface & exposure",
+      "question": "Is the externally reachable surface enumerated and minimised?",
+      "keywords": ["attack surface", "exposure", "internet-facing", "firewall", "waf", "public endpoint", "gateway", "ingress", "exposed"],
+      "default_severity": "medium",
+      "remediation": "Enumerate internet-facing endpoints, put them behind a WAF/gateway and remove or restrict anything not required to be public."
+    },
+    {
+      "control_ref": "SYS-09",
+      "title": "Logging, monitoring & alerting",
+      "question": "Would a compromise be detected, and is audit data protected from tampering?",
+      "keywords": ["log", "monitor", "alert", "siem", "audit", "detection", "tamper", "observability"],
+      "default_severity": "medium",
+      "remediation": "Centralise security logs, alert on suspicious events and protect audit data with append-only storage or integrity hashing."
+    },
+    {
+      "control_ref": "SYS-10",
+      "title": "Availability & resilience",
+      "question": "Are failure domains isolated and are degradation paths defined?",
+      "keywords": ["availability", "resilien", "failover", "backup", "recovery", "disaster", "degrad", "redundan", "failover", "circuit breaker"],
+      "default_severity": "medium",
+      "remediation": "Isolate failure domains, define graceful degradation and test backup/restore and failover paths."
+    },
+    {
+      "control_ref": "SYS-11",
+      "title": "Supply chain & dependencies",
+      "question": "Are third-party components tracked, pinned, and reviewed?",
+      "keywords": ["supply chain", "dependenc", "sbom", "third-party", "third party", "vendor", "pinned", "cve", "package", "provenance"],
+      "default_severity": "medium",
+      "remediation": "Track third-party components in an SBOM, pin versions, scan for CVEs and review vendors before adoption."
+    },
+    {
+      "control_ref": "SYS-12",
+      "title": "Privacy & data minimisation",
+      "question": "Is only necessary personal data collected, and is its lifecycle defined?",
+      "keywords": ["privacy", "personal data", "pii", "minimis", "minimiz", "retention", "gdpr", "consent", "data lifecycle"],
+      "default_severity": "medium",
+      "remediation": "Minimise personal data collection, document retention and deletion, and record the lawful basis and consent handling."
+    }
+  ]
+}

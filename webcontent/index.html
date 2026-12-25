@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAnalyzer — Harnessed Multi-Agent Security Analysis System</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/app.css?v=6">
+</head>
+<body>
+
+<div id="waitingBar" class="waiting-bar" role="progressbar" aria-label="Working" hidden><div class="waiting-bar-fill"></div></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div><b>SAnalyzer</b><small>Harnessed Multi-Agent Security Analysis System</small></div>
+  </div>
+  <div class="statusbar">
+    <span class="chip" id="statusTier">Cascade: —</span>
+    <span class="chip" id="statusKey">Key: not held</span>
+    <span class="chip" id="statusNonce">Nonce: checking…</span>
+  </div>
+</header>
+
+<nav class="tabs" id="tabBar" aria-label="Process tabs">
+  <button class="tab" type="button" data-tab="gate">Secret gate</button>
+  <button class="tab" type="button" data-tab="intake">Intake</button>
+  <button class="tab" type="button" data-tab="questions">Questions &amp; lens</button>
+  <button class="tab" type="button" data-tab="progress">Progress</button>
+  <button class="tab" type="button" data-tab="findings">Findings</button>
+  <button class="tab" type="button" data-tab="report">Report</button>
+  <button class="tab" type="button" data-tab="session">Session &amp; secrets</button>
+  <button class="tab" type="button" data-tab="audit">Audit log</button>
+</nav>
+
+<main>
+  <div id="notice" class="notice" hidden></div>
+
+  <!-- U2 · Intake -->
+  <section class="panel" id="panel-intake" data-panel="intake" hidden>
+    <h2><span class="num">U2</span>Intake</h2>
+    <p class="lede">Add URLs, documents and/or a local code directory. Agent 1 fetches, parses, normalises, chunks and indexes everything read-only into the evidence store.</p>
+
+    <div class="card">
+      <label class="lbl" for="reviewName">Review name <span class="small">(appears on the report cover)</span></label>
+      <input class="field" id="reviewName" type="text" maxlength="120" placeholder="e.g. Vendor Payment Policy 2026 / internal billing service">
+
+      <div class="lbl">Sources</div>
+      <div class="url-row">
+        <input class="field" id="urlInput" type="url" placeholder="https://example.org/policy.pdf" autocomplete="off">
+        <button class="btn" id="addUrlBtn" type="button">Add URL</button>
+      </div>
+      <div class="rows" id="sourceList"></div>
+
+      <div class="drop" id="dropZone" tabindex="0" role="button" aria-label="Upload documents">
+        Drop PDF / DOCX / TXT / MD here — or click to browse
+        <input id="fileInput" type="file" multiple accept=".pdf,.docx,.txt,.md,.markdown,.html,.htm" hidden>
+      </div>
+
+      <div class="url-row">
+        <input class="field" id="dirInput" type="text" placeholder="Local code directory — C:\src\myapp (read-only, walked by walk_dir)" autocomplete="off">
+        <button class="btn" id="addDirBtn" type="button">Add directory</button>
+      </div>
+
+      <div class="btnrow">
+        <button class="btn primary" id="ingestBtn" type="button">Ingest</button>
+        <button class="btn ghost" id="clearSourcesBtn" type="button">Clear list</button>
+      </div>
+    </div>
+
+    <div class="card" id="intakeResultCard" hidden>
+      <h3>Evidence manifest</h3>
+      <div id="intakeResult"></div>
+    </div>
+  </section>
+
+  <!-- U3 · Questions & lens -->
+  <section class="panel" id="panel-questions" data-panel="questions" hidden>
+    <h2><span class="num">U3</span>Questions &amp; lens</h2>
+    <p class="lede">Ask one or more questions (one per line) and choose the analysis lens. Agent 2 retrieves evidence, applies the checklist and must cite every finding.</p>
+
+    <div class="card">
+      <label class="lbl" for="questionInput">Question</label>
+      <textarea class="field" id="questionInput" rows="4" placeholder="Where could untrusted input reach a privileged sink, and what is the impact if it does?"></textarea>
+
+      <div class="lbl">Oversight checks <span class="small">(choose any — focus hints for the analysis)</span></div>
+      <div class="chips" id="oversightChecks">
+        <label class="chip-check"><input type="checkbox" value="Possible oversights in the procedures" checked><span>Possible oversights in the procedures</span></label>
+        <label class="chip-check"><input type="checkbox" value="Possible oversights in the systems" checked><span>Possible oversights in the systems</span></label>
+        <label class="chip-check"><input type="checkbox" value="Possible oversights in the system linkages"><span>Possible oversights in the system linkages</span></label>
+        <label class="chip-check"><input type="checkbox" value="Possible oversights in the flow of the procedures"><span>Possible oversights in the flow of the procedures</span></label>
+      </div>
+
+      <div class="lbl">Analysis lens</div>
+      <div class="chips" id="lensChecks">
+        <label class="chip-check"><input type="checkbox" value="procedural" checked><span>Procedural</span></label>
+        <label class="chip-check"><input type="checkbox" value="system"><span>System</span></label>
+        <label class="chip-check"><input type="checkbox" value="code"><span>Code</span></label>
+      </div>
+
+      <div class="btnrow">
+        <button class="btn primary" id="analyzeBtn" type="button">Analyse</button>
+        <button class="btn ghost" id="loadSavedBtn" type="button">Load saved question</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- U4 · Progress -->
+  <section class="panel" id="panel-progress" data-panel="progress" hidden>
+    <h2><span class="num">U4</span>Progress</h2>
+    <p class="lede">Named agent steps streamed from the server. Each step is also written to the hash-chained audit log.</p>
+    <div class="card">
+      <div class="step" id="step-intake"><span class="dot wait"></span><div><b>Agent 1 · Intake &amp; Evidence</b><div class="small step-detail">parse · normalise · cite — waiting</div></div></div>
+      <div class="step" id="step-analysis"><span class="dot wait"></span><div><b>Agent 2 · Analysis</b><div class="small step-detail">retrieve · reason · verify — waiting</div></div></div>
+      <div class="step" id="step-report"><span class="dot wait"></span><div><b>Agent 3 · Reporting</b><div class="small step-detail">compose · cite · freeze — waiting</div></div></div>
+      <div class="step" id="step-export"><span class="dot wait"></span><div><b>Export</b><div class="small step-detail">WPS → Spire → print cascade — waiting</div></div></div>
+      <div class="btnrow">
+        <button class="btn ghost" id="cancelBtn" type="button" disabled>Cancel</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- U5 · Findings -->
+  <section class="panel" id="panel-findings" data-panel="findings" hidden>
+    <h2><span class="num">U5</span>Findings</h2>
+    <p class="lede" id="findingsNote">Run an analysis to see verified findings.</p>
+    <div class="chips" id="sevFilters"></div>
+    <div class="rows" id="findingsList"></div>
+  </section>
+
+  <!-- U6 · Report -->
+  <section class="panel" id="panel-report" data-panel="report" hidden>
+    <h2><span class="num">U6</span>Report</h2>
+    <div class="card">
+      <label class="lbl" for="reportTitleInput">Report title <span class="small">— rename the report before exporting</span></label>
+      <div class="url-row">
+        <input class="field" id="reportTitleInput" type="text" maxlength="120" value="Untitled security review" placeholder="Untitled security review" autocomplete="off">
+        <button class="btn" id="renameReportBtn" type="button" disabled>Rename report</button>
+      </div>
+      <div class="toolbar">
+        <div class="seg" id="reportTabs">
+          <button class="seg-btn on" type="button" data-view="preview">Preview</button>
+          <button class="seg-btn" type="button" data-view="versions">Versions</button>
+        </div>
+        <span class="chip" id="reportVersionChip">no report yet</span>
+        <span class="spacer"></span>
+        <label class="small" for="engineSelect">Export engine</label>
+        <select class="select" id="engineSelect">
+          <option value="auto">auto (WPS → Spire → print / OOXML)</option>
+          <option value="wps">wps</option>
+          <option value="spire">spire</option>
+          <option value="print">print</option>
+        </select>
+        <button class="btn primary" id="exportPdfBtn" type="button">Export PDF</button>
+        <button class="btn" id="exportDocxBtn" type="button">Export DOCX</button>
+        <button class="btn ghost" id="printBtn" type="button">Print</button>
+        <button class="btn ghost" id="newVersionBtn" type="button">New version</button>
+      </div>
+      <p class="small" id="exportNote" hidden></p>
+    </div>
+    <div class="card" id="reportEmpty">
+      <p>No report composed yet. Run an analysis on the <b>Questions &amp; lens</b> tab — Agent 3 composes the report automatically after verified findings are frozen.</p>
+    </div>
+    <div id="reportPreviewWrap" hidden>
+      <iframe id="reportFrame" title="Report preview"></iframe>
+    </div>
+    <div class="card" id="reportVersionsWrap" hidden>
+      <h3>Report versions</h3>
+      <div class="rows" id="versionsList"></div>
+    </div>
+  </section>
+
+  <!-- U7 · Session & secrets -->
+  <section class="panel" id="panel-session" data-panel="session" hidden>
+    <h2><span class="num">U7</span>Session &amp; secrets</h2>
+    <p class="lede">Volatile by default: the key lives in locked RAM only, is wiped on close and can be fully reset on demand. Destructive actions require explicit confirmation.</p>
+    <div class="card">
+      <div class="lbl">Session status</div>
+      <div class="rows">
+        <div class="row"><span>API key</span><span class="chip">in RAM · never written to disk</span><span class="chip right" id="sessKeyState">not held</span></div>
+        <div class="row"><span>Cascade</span><span class="chip" id="sessTierChip">level 3</span><span class="right small" id="sessProvider"></span></div>
+        <div class="row"><span>Temp files</span><span class="chip" id="sessTempCount">0</span><span class="right small">uploads + scratch</span></div>
+        <div class="row"><span>Nonce</span><span class="chip">per-launch</span><span class="chip right" id="sessNonce">active</span></div>
+        <div class="row"><span>Evidence chunks</span><span class="chip" id="sessEvidence">0</span><span class="right small" id="sessAnalysis"></span></div>
+        <div class="row"><span>Report</span><span class="chip" id="sessReport">none</span><span class="right small">versioned, never mutated</span></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn danger" id="wipeBtn" type="button">Wipe key now</button>
+        <button class="btn" id="shredBtn" type="button">Shred temp files</button>
+        <button class="btn danger" id="totalResetBtn" type="button">Total reset</button>
+      </div>
+      <p class="small">Wipe zeroises the RAM buffer and any DPAPI-wrapped copy. Total reset additionally shreds uploads, reports and the working directory, clears the audit log (recording the reset as its final entry) and restarts the secret gate.</p>
+    </div>
+  </section>
+
+  <!-- U8 · Audit log -->
+  <section class="panel" id="panel-audit" data-panel="audit" hidden>
+    <h2><span class="num">U8</span>Audit log</h2>
+    <p class="lede">Every process step — append-only, hash-chained. The UI can list, filter and export the log; it never edits it. Secret material is never logged (provider + key fingerprint only).</p>
+    <div class="card">
+      <div class="chips" id="auditFilters">
+        <button class="chip-btn on" type="button" data-stage="all">All</button>
+        <button class="chip-btn" type="button" data-stage="secret">Secret</button>
+        <button class="chip-btn" type="button" data-stage="intake">Intake</button>
+        <button class="chip-btn" type="button" data-stage="harness">Harness</button>
+        <button class="chip-btn" type="button" data-stage="analyse">Analyse</button>
+        <button class="chip-btn" type="button" data-stage="report">Report</button>
+        <button class="chip-btn" type="button" data-stage="export">Export</button>
+        <button class="chip-btn" type="button" data-stage="session">Session</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" id="auditPdfBtn" type="button">Save as PDF</button>
+        <button class="btn ghost" id="auditJsonlBtn" type="button">Export JSONL</button>
+        <button class="btn ghost" id="auditVerifyBtn" type="button">Verify chain</button>
+        <button class="btn ghost" id="auditRefreshBtn" type="button">Refresh</button>
+        <span class="small" id="auditVerifyResult"></span>
+      </div>
+    </div>
+    <div class="rows" id="auditList"></div>
+  </section>
+</main>
+
+<!-- U1 · Secret gate modal -->
+<div class="modal-overlay" id="gateModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="modal-head">
+      <div class="brand"><span class="mark" aria-hidden="true"></span><div><b id="gateTitle">Secret gate</b><small>Provider &amp; key · or run offline</small></div></div>
+      <button class="icon-btn" id="gateCloseBtn" type="button" aria-label="Close secret gate">&times;</button>
+    </div>
+    <div class="modal-body">
+      <label class="lbl" for="providerSelect">Provider</label>
+      <select class="field" id="providerSelect">
+        <option value="deepseek">DeepSeek</option>
+      </select>
+
+      <label class="lbl" for="apiKeyInput">API key <span class="small">— held in RAM only, cleared immediately after submit</span></label>
+      <input class="field" id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Paste API key (never written to disk)">
+
+      <div class="lbl">Endpoint</div>
+      <div class="field readonly" id="endpointDisplay">—</div>
+
+      <div class="btnrow">
+        <button class="btn primary" id="gateContinueBtn" type="button">Continue</button>
+        <button class="btn ghost" id="gateLocalBtn" type="button">Use local endpoint</button>
+        <button class="btn ghost" id="gateOfflineBtn" type="button">Skip (offline)</button>
+      </div>
+      <p class="gate-msg" id="gateMessage" hidden></p>
+      <p class="small">DPAPI-wrapped optional · VirtualLock · wiped on close · cleared from the input immediately · cleared from the clipboard on wipe if it holds the key.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Generic confirmation modal -->
+<div class="modal-overlay" id="confirmModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-head">
+      <b id="confirmTitle">Confirm</b>
+      <button class="icon-btn" id="confirmXBtn" type="button" aria-label="Cancel">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMsg"></p>
+      <div id="confirmInputWrap" hidden>
+        <label class="lbl" for="confirmInput">Type <b>RESET</b> to confirm</label>
+        <input class="field" id="confirmInput" type="text" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="btnrow">
+        <button class="btn danger" id="confirmOkBtn" type="button">Confirm</button>
+        <button class="btn ghost" id="confirmCancelBtn" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Evidence drawer -->
+<aside class="drawer" id="evidenceDrawer" hidden aria-label="Evidence drawer">
+  <div class="drawer-head"><b>Evidence</b><button class="icon-btn" id="drawerCloseBtn" type="button" aria-label="Close evidence">&times;</button></div>
+  <div class="drawer-body" id="evidenceContent"></div>
+</aside>
+
+<iframe id="printFrame" title="Print view" hidden></iframe>
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle night mode">Night mode</button>
+
+<script src="/app.js?v=4"></script>
+</body>
+</html>
